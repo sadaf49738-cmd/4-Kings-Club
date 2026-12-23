@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4 Kings Club | 8 Ball Pool</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#f4f7fb;font:15px system-ui}header{text-align:center;padding:25px;background:#111a2c;border-bottom:1px solid #293650}h1,h2{color:#f4c95d}main{max-width:1050px;margin:auto;padding:16px}.note,.card{background:#151d30;border:1px solid #293650;border-radius:12px;padding:14px;margin:12px 0}.note{color:#ffe5a1;background:#302719}button{background:#263752;color:white;border:1px solid #40516b;border-radius:9px;padding:10px 14px;margin:3px;cursor:pointer}.tab.active{background:#b98b24;color:#111;font-weight:bold}section{display:none}section.active{display:block}.groups,.bracket{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 4px;border-bottom:1px solid #293650;text-align:center}td:first-child,th:first-child{text-align:left}input{background:#0b1424;color:white;border:1px solid #40516b;border-radius:6px;padding:7px;min-width:0}.name{width:105px}.score{width:52px;text-align:center}.match{display:grid;grid-template-columns:1fr 52px 10px 52px 1fr;gap:5px;align-items:center;padding:8px 0;border-bottom:1px solid #293650}.home{text-align:right}.away{text-align:left}.small{color:#a8b3c7;font-size:12px}.team{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #293650}.winner{color:#4ade80;font-weight:bold}
+</style>
+<header><h1>🎱 4 KINGS CLUB</h1>8 Ball Pool Tournament · Group Stage & Knockout</header>
+<main><div class="note">প্রতি গ্রুপের সেরা ৪ জন Round of 16-তে উঠবে। জয় ৩ পয়েন্ট, ড্র ১ পয়েন্ট। স্কোর আপাতত এই ব্রাউজারেই সেভ হবে।</div>
+<button onclick="save()">Save</button><button onclick="resetScores()">Reset scores</button><button onclick="backup()">Backup</button>
+<nav><button class="tab active" onclick="tab('groups',this)">Group Table</button><button class="tab" onclick="tab('matches',this)">Group Matches</button><button class="tab" onclick="tab('knockout',this)">Knockout</button></nav>
+<section id="groups" class="active"><h2>Group Stage · 24 Players</h2><div id="tables" class="groups"></div></section>
+<section id="matches"><h2>Group Match Scores</h2><div id="fixtures"></div></section>
+<section id="knockout"><h2>Knockout Stage</h2><p class="small">গ্রুপের অবস্থান অনুযায়ী Round of 16 তৈরি হবে। টাই হলে স্কোর পরিবর্তন করে বিজয়ী নির্ধারণ করুন।</p><div id="bracket"></div></section>
+</main>
+<script>
+const G=['A','B','C','D'];let d={players:{},scores:{},ko:{}};G.forEach(g=>{for(let i=1;i<=6;i++)d.players[g+i]='Player '+g+i});
+const matches=[];G.forEach(g=>{for(let a=1;a<=6;a++)for(let b=a+1;b<=6;b++)matches.push({id:g+a+'-'+g+b,g,a:g+a,b:g+b})});
+try{d=JSON.parse(localStorage.getItem('4kings-data'))||d}catch(e){}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem('4kings-data',JSON.stringify(d));alert('এই ডিভাইসে সেভ হয়েছে')}
+function silent(){localStorage.setItem('4kings-data',JSON.stringify(d))}
+function tab(id,b){document.querySelectorAll('section').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');render()}
+function table(g){let r=Array.from({length:6},(_,i)=>({id:g+(i+1),p:0,w:0,dr:0,l:0,gf:0,ga:0}));matches.filter(m=>m.g===g).forEach(m=>{let s=d.scores[m.id];if(!s||s.x===''||s.y==='')return;let x=+s.x,y=+s.y,a=r.find(z=>z.id===m.a),b=r.find(z=>z.id===m.b);a.gf+=x;a.ga+=y;b.gf+=y;b.ga+=x;if(x>y){a.w++;a.p+=3;b.l++}else if(y>x){b.w++;b.p+=3;a.l++}else{a.dr++;b.dr++;a.p++;b.p++}});return r.sort((a,b)=>b.p-a.p||(b.gf-b.ga)-(a.gf-a.ga)||b.w-a.w)}
+function tables(){document.getElementById('tables').innerHTML=G.map(g=>'<div class="card"><h3>Group '+g+'</h3><table><tr><th>Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr>'+table(g).map((r,i)=>'<tr><td>'+(i<4?'<b class="winner">'+(i+1)+'.</b> ':'')+'<input class="name" value="'+esc(d.players[r.id])+'" onchange="d.players[\''+r.id+'\']=this.value;render()"></td><td>'+r.w+r.dr+r.l+'</td><td>'+r.w+'</td><td>'+r.dr+'</td><td>'+r.l+'</td><td><b>'+r.p+'</b></td></tr>').join('')+'</table><p class="small">Ranking: Points → Goal difference → Wins</p></div>').join('')}
+function fixtures(){document.getElementById('fixtures').innerHTML=G.map(g=>'<div class="card"><h3>Group '+g+'</h3>'+matches.filter(m=>m.g===g).map(m=>{let s=d.scores[m.id]||{x:'',y:''};return '<div class="match"><span class="home">'+esc(d.players[m.a])+'</span><input class="score" type="number" min="0" value="'+s.x+'" onchange="score(\''+m.id+'\',\'x\',this.value)"><span>:</span><input class="score" type="number" min="0" value="'+s.y+'" onchange="score(\''+m.id+'\',\'y\',this.value)"><span class="away">'+esc(d.players[m.b])+'</span></div>'}).join('')+'</div>').join('')}
+function score(id,k,v){d.scores[id]??={x:'',y:''};d.scores[id][k]=v;silent();render()}
+function seed(code){return table(code[0])[+code[1]-1]}
+const pair=[['A1','B4'],['C2','D3'],['B2','A3'],['D1','C4'],['C1','D4'],['A2','B3'],['D2','C3'],['B1','A4']];
+function game(id,a,b){let s=d.ko[id]||{x:'',y:''},win=null;if(a&&b&&s.x!==''&&s.y!==''&&+s.x!==+s.y)win=+s.x>+s.y?a:b;return {a,b,win,html:'<div class="card"><b>'+id+'</b><div class="team"><span>'+esc(a?d.players[a.id]:'TBD')+'</span><input class="score" type="number" value="'+s.x+'" '+(!a||!b?'disabled':'')+' onchange="koscore(\''+id+'\',\'x\',this.value)"></div><div class="team"><span>'+esc(b?d.players[b.id]:'TBD')+'</span><input class="score" type="number" value="'+s.y+'" '+(!a||!b?'disabled':'')+' onchange="koscore(\''+id+'\',\'y\',this.value)"></div></div>'}}
+function koscore(id,k,v){d.ko[id]??={x:'',y:''};d.ko[id][k]=v;silent();renderKO()}
+function renderKO(){let r=pair.map((p,i)=>game('R16-'+(i+1),seed(p[0]),seed(p[1]))),q=Array.from({length:4},(_,i)=>game('QF-'+(i+1),r[i*2].win,r[i*2+1].win)),s=Array.from({length:2},(_,i)=>game('SF-'+(i+1),q[i*2].win,q[i*2+1].win)),f=game('FINAL',s[0].win,s[1].win);document.getElementById('bracket').innerHTML='<h3>Round of 16</h3><div class="bracket">'+r.map(x=>x.html).join('')+'</div><h3>Quarter Finals</h3><div class="bracket">'+q.map(x=>x.html).join('')+'</div><h3>Semi Finals</h3><div class="bracket">'+s.map(x=>x.html).join('')+'</div><h3>Final</h3><div class="bracket">'+f.html+'</div>'+(f.win?'<div class="card"><h2>🏆 Champion: '+esc(d.players[f.win.id])+'</h2></div>':'')}
+function render(){tables();fixtures();renderKO()}
+function resetScores(){if(confirm('সব স্কোর মুছবেন?')){d.scores={};d.ko={};silent();render()}}
+function backup(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.href=u;a.download='4-kings-backup.json';a.click();URL.revokeObjectURL(u)}
+render();
+</script></html>
